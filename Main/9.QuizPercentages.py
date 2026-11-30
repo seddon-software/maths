@@ -13,7 +13,7 @@ def generate_question():
     elif question_type == "compound":
         percent = random.choice([1, 1.5, 2, 2.5])
         years = random.choice([2, 3, 5])
-        amount = random.randint(100, 2000)
+        amount = float(f"{random.randint(100, 2000):.2f}")
         answer = amount * (1 + percent / 100)**years
         question = f"Compound Interest: {amount} at {percent}% for {years} years"
 
