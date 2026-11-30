@@ -2,13 +2,20 @@ import random
 import os, time
 
 def generate_question():
-    question_type = random.choice(["percent_of", "increase", "decrease"])
+    question_type = random.choice(["compound", "percent_of", "increase", "decrease"])
 
     if question_type == "percent_of":
         percent = random.choice([5, 10, 20, 25, 50, 75])
         number = random.randint(10, 200)
         answer = number * percent / 100
         question = f"What is {percent}% of {number}?"
+
+    elif question_type == "compound":
+        percent = random.choice([1, 1.5, 2, 2.5])
+        years = random.choice([2, 3, 5])
+        amount = random.randint(100, 2000)
+        answer = amount * (1 + percent / 100)**years
+        question = f"Compound Interest: {amount} at {percent}% for {years} years"
 
     elif question_type == "increase":
         percent = random.choice([10, 20, 25, 50])
@@ -34,7 +41,6 @@ def quiz():
 
     while True:
         time.sleep(5)
-        # input("?")
         os.system("clear")
         question, answer = generate_question()
 
@@ -51,7 +57,7 @@ def quiz():
                 print("🔥 Correct!\n")
                 correct += 1
             else:
-                print(f"❌ Not quite! Answer = {answer}\n")
+                print(f"❌ Wrong! Answer = {answer}\n")
 
         except ValueError:
             print("⚠️ Enter a number\n")
