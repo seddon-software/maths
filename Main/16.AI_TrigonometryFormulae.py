@@ -1,233 +1,248 @@
-
 import tkinter as tk
 import random
 
 
-RATIOS = [
+CASES = [
+    # Sine
     {
-        "formula": "sin(θ) = O / H",
-        "variables": ["O", "H", "θ"],
-        "answers": {
-            "O": [
-                "sin(θ) = O / H",
-                "H sin(θ) = O",
-                "O = H sin(θ)"
-            ],
-            "H": [
-                "sin(θ) = O / H",
-                "H sin(θ) = O",
-                "H = O / sin(θ)"
-            ],
-            "θ": [
-                "sin(θ) = O / H",
-                "θ = sin⁻¹(O / H)"
-            ]
-        }
+        "given": ("O", "H"),
+        "find": "θ",
+        "lines": [
+            "sin(θ) = O / H",
+            "θ = sin⁻¹(O / H)",
+        ],
     },
     {
-        "formula": "cos(θ) = A / H",
-        "variables": ["A", "H", "θ"],
-        "answers": {
-            "A": [
-                "cos(θ) = A / H",
-                "H cos(θ) = A",
-                "A = H cos(θ)"
-            ],
-            "H": [
-                "cos(θ) = A / H",
-                "H cos(θ) = A",
-                "H = A / cos(θ)"
-            ],
-            "θ": [
-                "cos(θ) = A / H",
-                "θ = cos⁻¹(A / H)"
-            ]
-        }
+        "given": ("H", "θ"),
+        "find": "O",
+        "lines": [
+            "sin(θ) = O / H",
+            "H sin(θ) = O",
+            "O = H sin(θ)",
+        ],
     },
     {
-        "formula": "tan(θ) = O / A",
-        "variables": ["O", "A", "θ"],
-        "answers": {
-            "O": [
-                "tan(θ) = O / A",
-                "A tan(θ) = O",
-                "O = A tan(θ)"
-            ],
-            "A": [
-                "tan(θ) = O / A",
-                "A tan(θ) = O",
-                "A = O / tan(θ)"
-            ],
-            "θ": [
-                "tan(θ) = O / A",
-                "θ = tan⁻¹(O / A)"
-            ]
-        }
+        "given": ("O", "θ"),
+        "find": "H",
+        "lines": [
+            "sin(θ) = O / H",
+            "H sin(θ) = O",
+            "H = O / sin(θ)",
+        ],
+    },
+
+    # Cosine
+    {
+        "given": ("A", "H"),
+        "find": "θ",
+        "lines": [
+            "cos(θ) = A / H",
+            "θ = cos⁻¹(A / H)",
+        ],
     },
     {
-        "formula": "H² = O² + A²",
-        "variables": ["H", "O", "A"],
-        "answers": {
-            "H": [
-                "H² = O² + A²",
-                "H² = O² + A²",
-                "H = √(O² + A²)"
-            ],
-            "O": [
-                "H² = O² + A²",
-                "O² = H² - A²",
-                "O = √(H² - A²)"
-            ],
-            "A": [
-                "H² = O² + A²",
-                "A² = H² - O²",
-                "A = √(H² - O²)"
-            ]
-        }
-    }
+        "given": ("H", "θ"),
+        "find": "A",
+        "lines": [
+            "cos(θ) = A / H",
+            "H cos(θ) = A",
+            "A = H cos(θ)",
+        ],
+    },
+    {
+        "given": ("A", "θ"),
+        "find": "H",
+        "lines": [
+            "cos(θ) = A / H",
+            "H cos(θ) = A",
+            "H = A / cos(θ)",
+        ],
+    },
+
+    # Tangent
+    {
+        "given": ("O", "A"),
+        "find": "θ",
+        "lines": [
+            "tan(θ) = O / A",
+            "θ = tan⁻¹(O / A)",
+        ],
+    },
+    {
+        "given": ("A", "θ"),
+        "find": "O",
+        "lines": [
+            "tan(θ) = O / A",
+            "A tan(θ) = O",
+            "O = A tan(θ)",
+        ],
+    },
+    {
+        "given": ("O", "θ"),
+        "find": "A",
+        "lines": [
+            "tan(θ) = O / A",
+            "A tan(θ) = O",
+            "A = O / tan(θ)",
+        ],
+    },
+
+    # Pythagoras
+    {
+        "given": ("O", "A"),
+        "find": "H",
+        "lines": [
+            "H² = O² + A²",
+            "H = √(O² + A²)",
+        ],
+    },
+    {
+        "given": ("H", "O"),
+        "find": "A",
+        "lines": [
+            "H² = O² + A²",
+            "A² = H² - O²",
+            "A = √(H² - O²)",
+        ],
+    },
+    {
+        "given": ("H", "A"),
+        "find": "O",
+        "lines": [
+            "H² = O² + A²",
+            "O² = H² - A²",
+            "O = √(H² - A²)",
+        ],
+    },
 ]
 
 
-class TrigQuiz:
-
+class TrigProgram:
     def __init__(self, root):
         self.root = root
-        self.root.title("Algebraic Trigonometry")
-        self.root.geometry("700x520")
+        self.root.title("Trigonometry")
         self.root.configure(bg="white")
+        self.root.attributes("-fullscreen", True)
 
-        self.question = None
-        self.lines = []
-        self.step_index = 0
+        self.root.bind("<Escape>", lambda event: self.root.destroy())
 
-        tk.Label(
+        self.canvas = tk.Canvas(
             root,
-            text="Algebraic Trigonometry",
-            font=("Arial", 22, "bold"),
-            bg="white"
-        ).pack(pady=15)
-
-        self.question_label = tk.Label(
-            root,
-            text="Click New question to begin",
-            font=("Arial", 18),
-            bg="white"
-        )
-        self.question_label.pack(pady=20)
-
-        self.formula_label = tk.Label(
-            root,
-            text="",
-            font=("Arial", 22),
-            bg="white"
-        )
-        self.formula_label.pack(pady=10)
-
-        self.steps = tk.Text(
-            root,
-            height=9,
-            width=55,
-            font=("Arial", 16),
-            wrap="word",
             bg="white",
-            relief="flat",
-            borderwidth=0,
             highlightthickness=0
         )
-        self.steps.pack(
-            padx=20,
-            pady=15,
-            fill="both",
-            expand=True
+        self.canvas.pack(fill="both", expand=True)
+
+        self.question_text = self.canvas.create_text(
+            0,
+            0,
+            text="",
+            font=("Arial", 26),
+            fill="black",
+            anchor="n"
         )
 
-        self.steps.config(state="disabled")
+        self.formula_items = []
 
-        buttons = tk.Frame(root, bg="white")
-        buttons.pack(pady=15)
+        self.button_frame = tk.Frame(root, bg="white")
+        self.button_frame.pack(side="bottom", pady=20)
 
         tk.Button(
-            buttons,
+            self.button_frame,
             text="New question",
-            font=("Arial", 14),
+            font=("Arial", 16),
             command=self.new_question
         ).pack(side="left", padx=10)
 
-        tk.Button(
-            buttons,
-            text="Show all",
-            font=("Arial", 14),
-            command=self.show_all
-        ).pack(side="left", padx=10)
+        self.canvas.bind("<Configure>", self.resize_canvas)
+        self.canvas.bind("<Button-1>", self.show_next)
 
-        self.root.bind_all("<Button-1>", self.on_click)
+        self.new_question()
 
-    def set_steps(self, text):
-        self.steps.config(state="normal")
-        self.steps.delete("1.0", "end")
-        self.steps.insert("1.0", text)
-        self.steps.config(state="disabled")
+    def resize_canvas(self, event=None):
+        width = self.canvas.winfo_width()
+
+        self.canvas.coords(
+            self.question_text,
+            width / 2,
+            40
+        )
+
+        self.position_formulae()
+
+    def position_formulae(self):
+        width = self.canvas.winfo_width()
+        height = self.canvas.winfo_height()
+
+        start_y = height / 2
+        line_spacing = 65
+
+        for i, item in enumerate(self.formula_items):
+            self.canvas.coords(
+                item,
+                width / 2,
+                start_y + i * line_spacing
+            )
 
     def new_question(self):
-        ratio = random.choice(RATIOS)
+        self.case = random.choice(CASES)
+        self.lines = self.case["lines"]
+        self.index = 0
 
-        target = random.choice(ratio["variables"])
+        given = ", ".join(self.case["given"])
+        find = self.case["find"]
 
-        given = [
-            variable
-            for variable in ratio["variables"]
-            if variable != target
-        ]
-
-        self.question = {
-            "ratio": ratio,
-            "target": target,
-            "given": given
-        }
-
-        self.question_label.config(
-            text=f"Given {given[0]} and {given[1]}, "
-                 f"find {target}"
+        self.canvas.itemconfigure(
+            self.question_text,
+            text=f"Given {given}, find {find}"
         )
 
-        self.formula_label.config(
-            text=ratio["formula"]
+        for item in self.formula_items:
+            self.canvas.delete(item)
+
+        self.formula_items = []
+
+        # Display the initial formula in red.
+        self.add_formula(self.lines[0], "red")
+        self.index = 1
+
+        self.position_formulae()
+
+    def add_formula(self, formula, colour):
+        item = self.canvas.create_text(
+            0,
+            0,
+            text=formula,
+            font=("Arial", 34),
+            fill=colour,
+            anchor="center"
         )
 
-        self.lines = ratio["answers"][target][:]
+        self.formula_items.append(item)
 
-        self.step_index = 0
-        self.set_steps("")
-
-    def show_next_line(self):
-        if self.step_index >= len(self.lines):
+    def show_next(self, event=None):
+        if self.index >= len(self.lines):
             return
 
-        self.steps.config(state="normal")
-
-        self.steps.insert(
-            "end",
-            self.lines[self.step_index] + "\n\n"
+        self.add_formula(
+            self.lines[self.index],
+            "black"
         )
 
-        self.steps.config(state="disabled")
-
-        self.step_index += 1
+        self.index += 1
+        self.position_formulae()
 
     def show_all(self):
-        if self.question is None:
-            return
+        while self.index < len(self.lines):
+            self.add_formula(
+                self.lines[self.index],
+                "black"
+            )
+            self.index += 1
 
-        self.set_steps("\n\n".join(self.lines))
-        self.step_index = len(self.lines)
-
-    def on_click(self, event):
-        if isinstance(event.widget, tk.Button):
-            return
-
-        self.show_next_line()
+        self.position_formulae()
 
 
 root = tk.Tk()
-app = TrigQuiz(root)
+app = TrigProgram(root)
 root.mainloop()
