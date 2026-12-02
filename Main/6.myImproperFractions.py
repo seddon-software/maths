@@ -4,8 +4,8 @@ import math
 import numpy as np
 
 # display N/D in pies
-N = 25
-D = 7
+N = 41
+D = 10
 pies = N // D
 fraction = N - D * pies
 w = 1200
