@@ -1,5 +1,5 @@
-radius = 5.1           # change this
-arc = 112             # change this
+radius = 8.9           # change this
+arc = 289             # change this
 
 #############################################################
 import tkinter as tk

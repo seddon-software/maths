@@ -45,8 +45,8 @@ COLOURS = {
 }
 
 # Box indices: 0 = input, 1 = first operation, 2 = second operation, 3 = output
+# The input box (0) is never blank, so it has no instruction.
 INSTRUCTIONS = {
-    0: "Type the missing input.",
     1: "Type the missing operation, e.g. x 5",
     2: "Type the missing operation, e.g. / 3",
     3: "Type an expression for the output.",
@@ -70,6 +70,7 @@ def make_question():
     ]
 
     result = var
+    stages = [var]  # value carried along each arrow: input, after op 1, after op 2
 
     for symbol, number in operations:
         if symbol == "+":
@@ -80,12 +81,14 @@ def make_question():
             result *= number
         elif symbol == "/":
             result /= number
+        stages.append(result)
 
-    missing = random.randint(0, 3)
+    missing = random.randint(1, 3)  # never the first box
 
     return {
         "variable": var,
         "operations": operations,
+        "stages": stages,
         "result": sp.simplify(result),
         "missing": missing,
         "instruction": INSTRUCTIONS[missing],
@@ -142,6 +145,7 @@ answer_entry = tk.Entry(
 
 question = None
 pending_job = None
+revealed = set()  # arrows whose value is currently showing
 
 
 def box_width(index):
@@ -167,12 +171,42 @@ def draw_box(index, text):
         canvas.create_text(cx, cy, text=text, font=FONT)
 
 
-def draw_arrow(x1, y1, x2, y2):
-    canvas.create_line(
-        x1, y1, x2, y2,
-        arrow=tk.LAST,
-        width=3
-    )
+def draw_arrow(index, x1, y1, x2, y2):
+    tag = "arrow{}".format(index)
+
+    # Wide line underneath, same colour as the background, makes the arrow
+    # easier to click.
+    canvas.create_line(x1, y1, x2, y2, width=28, fill=BG, tags=(tag,))
+    canvas.create_line(x1, y1, x2, y2, arrow=tk.LAST, width=3, tags=(tag,))
+
+    canvas.tag_bind(tag, "<Button-1>", lambda event, i=index: toggle_arrow(i))
+    canvas.tag_bind(tag, "<Enter>", lambda event: canvas.config(cursor="hand2"))
+    canvas.tag_bind(tag, "<Leave>", lambda event: canvas.config(cursor=""))
+
+
+def draw_arrow_labels():
+    canvas.delete("arrow_label")
+
+    for i in revealed:
+        x = (
+            POSITIONS[i] + box_width(i) / 2
+            + POSITIONS[i + 1] - box_width(i + 1) / 2
+        ) / 2
+        canvas.create_text(
+            x, 255,
+            text=format_expr(question["stages"][i]),
+            font=("Arial", 20, "bold"),
+            fill="#b35a00",
+            tags=("arrow_label",)
+        )
+
+
+def toggle_arrow(index):
+    if index in revealed:
+        revealed.remove(index)
+    else:
+        revealed.add(index)
+    draw_arrow_labels()
 
 
 def draw_question():
@@ -192,16 +226,19 @@ def draw_question():
         draw_box(i, None if i == missing else texts[i])
 
     # Put the entry field inside the missing box.
-    answer_entry.config(width=4 if missing == 0 else 6 if missing in (1, 2) else 11)
+    answer_entry.config(width=6 if missing in (1, 2) else 11)
     canvas.create_window(POSITIONS[missing], cy, window=answer_entry)
 
     for i in range(3):
         draw_arrow(
+            i,
             POSITIONS[i] + box_width(i) / 2,
             cy,
             POSITIONS[i + 1] - box_width(i + 1) / 2,
             cy
         )
+
+    draw_arrow_labels()
 
     canvas.create_text(
         WIDTH / 2,
@@ -240,10 +277,6 @@ def evaluate(entered):
 
     missing = question["missing"]
     var = question["variable"]
-
-    # Missing input: just the variable letter.
-    if missing == 0:
-        return "correct" if entered.lower() == str(var) else "wrong"
 
     # Missing operation, e.g. "x 5" or "/ 3".
     if missing in (1, 2):
@@ -374,6 +407,7 @@ def new_question():
 
     cancel_pending()
     question = make_question()
+    revealed.clear()
 
     answer_var.set("")
     set_state("neutral")
