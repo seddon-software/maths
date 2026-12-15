@@ -22,7 +22,7 @@ def setGeometry(root):
     screenHeight = root.winfo_screenheight()
     root.geometry(f"{screenWidth}x{screenHeight}+0+0")
 
-def displayAnswer(canvas, item):
+def displayAnswer(canvas, knowns, item):
     item.visible = True
     canvas.delete(item.id)
     canvas.create_text(*item.getTextPosition(), text=f"{item.getText()}", font=getFont(), anchor=item.anchor),
@@ -48,6 +48,31 @@ def drawTriangle(canvas, adjacentEntity, oppositeEntity, hypotenuseEntity, angle
     canvas.create_line(T(ADJACENT*0.05), T(OPPOSITE*0.95), T(ADJACENT*0.05), T(OPPOSITE), fill="black", width=2)
     canvas.pack()
 
+def highlightFormula(canvas, unknowns):
+    spacing = 40
+    u = f"{unknowns[0].shortName}{unknowns[1].shortName}"
+    if sorted(u) == sorted("Oθ"): 
+        id0 = canvas.create_text(xMax/1.5, 50+4*spacing, text="O = √(H² - A²)", font=getFont(), anchor="w")
+        id1 = canvas.create_text(xMax/1.5, 50+5*spacing, text="θ = sin⁻¹(O/H)", font=getFont(), anchor="w")
+    elif sorted(u) == sorted("Aθ"): 
+        id0 = canvas.create_text(xMax/1.5, 50+4*spacing, text="A = √(H² - O²)", font=getFont(), anchor="w")
+        id1 = canvas.create_text(xMax/1.5, 50+5*spacing, text="θ = sin⁻¹(O/H)", font=getFont(), anchor="w")
+    elif sorted(u) == sorted("Hθ"): 
+        id0 = canvas.create_text(xMax/1.5, 50+4*spacing, text="H = √(O² + A²)", font=getFont(), anchor="w")
+        id1 = canvas.create_text(xMax/1.5, 50+5*spacing, text="θ = sin⁻¹(O/H)", font=getFont(), anchor="w")
+    elif sorted(u) == sorted("AH"): 
+        id0 = canvas.create_text(xMax/1.5, 50+4*spacing, text="A = O/tan(θ)", font=getFont(), anchor="w")
+        id1 = canvas.create_text(xMax/1.5, 50+5*spacing, text="H = O/sin(θ)", font=getFont(), anchor="w")
+    elif sorted(u) == sorted("OH"): 
+        id0 = canvas.create_text(xMax/1.5, 50+4*spacing, text="O = A.tan(θ)", font=getFont(), anchor="w")
+        id1 = canvas.create_text(xMax/1.5, 50+5*spacing, text="H = A/cos(θ)", font=getFont(), anchor="w")
+    elif sorted(u) == sorted("OA"): 
+        id0 = canvas.create_text(xMax/1.5, 50+4*spacing, text="O = H.sin(θ)", font=getFont(), anchor="w")
+        id1 = canvas.create_text(xMax/1.5, 50+5*spacing, text="A = H.cos(θ)", font=getFont(), anchor="w")
+    else: pass
+    canvas.itemconfig(id0, fill='red')
+    canvas.itemconfig(id1, fill='red')
+
 def getFont(size=24):
     return tkinter.font.Font(family="Arial", size=size, weight=tkinter.font.NORMAL)
 
@@ -56,8 +81,9 @@ def T(x):   # convert to canvas coordinates
     return 100 + x * yMax * 0.8 / max(ADJACENT,OPPOSITE)
 
 class Entity:
-    def __init__(self, name, size, anchor):
+    def __init__(self, name, shortName, size, anchor):
         self.name = name
+        self.shortName = shortName
         self.size = size
         self.anchor = anchor
         self.visible = False
@@ -70,7 +96,7 @@ class Entity:
         if self.visible == True:
             return f"{self.size:.{precision}f}"
         else:
-            return "?"
+            return f"{self.shortName}?"
 
 def main(root):
     global xMax, yMax, ADJACENT, OPPOSITE, HYPOTENUSE, ANGLE
@@ -80,10 +106,10 @@ def main(root):
     HYPOTENUSE = (OPPOSITE**2 + ADJACENT**2) ** 0.5
     ANGLE = degrees(atan(OPPOSITE/ADJACENT))
 
-    opposite = Entity('opposite', OPPOSITE, 'e')
-    adjacent = Entity('adjacent', ADJACENT, 'n')
-    hypotenuse = Entity('hypotenuse', HYPOTENUSE, 'sw')
-    angle = Entity('angle', ANGLE, 'ne')
+    opposite = Entity('opposite', 'O', OPPOSITE, 'e')
+    adjacent = Entity('adjacent', 'A', ADJACENT, 'n')
+    hypotenuse = Entity('hypotenuse', 'H', HYPOTENUSE, 'sw')
+    angle = Entity('angle', 'θ', ANGLE, 'ne')
 
     opposite.textPosition = (         0, OPPOSITE/2)
     adjacent.textPosition = (ADJACENT/2, OPPOSITE  )
@@ -108,11 +134,10 @@ def main(root):
     drawTriangle(canvas, adjacent, opposite, hypotenuse, angle)
 
     for i, entity in enumerate(unknowns):
-        pfn = partial(displayAnswer, canvas, entity.name)
         button = tk.Button(
             canvas,
             text=f"{entity.name}",
-            command=partial(displayAnswer, canvas, entity),
+            command=partial(displayAnswer, canvas, knowns, entity),
             width=15,
             height=2, 
             bg="purple",
@@ -122,19 +147,30 @@ def main(root):
         button.place({'x':xMax/1.5, 'y':yMax/(2-i/2)})
 
     spacing = 35
-    canvas.create_text(xMax/1.5, 50+0*spacing, text="sin(θ) = Opposite / Hypotenuse = O/H", font=getFont(), anchor="w")
-    canvas.create_text(xMax/1.5, 50+1*spacing, text="cos(θ) = Adjacent / Hypotenuse = A/H", font=getFont(), anchor="w")
-    canvas.create_text(xMax/1.5, 50+2*spacing, text="tan(θ) = Opposite / Adjacent = O/A", font=getFont(), anchor="w")
-    canvas.create_text(xMax/1.5, 50+3*spacing, text="H = √(O² + A²)", font=getFont(), anchor="w")
-    canvas.create_text(xMax/1.5, 50+4*spacing, text="O = √(H² - A²)", font=getFont(), anchor="w")
-    canvas.create_text(xMax/1.5, 50+5*spacing, text="A = √(H² - O²)", font=getFont(), anchor="w")
+    canvas.create_text(xMax/1.5, 50+0*spacing, text="sin(θ) = O/H", font=getFont(), anchor="w")
+    canvas.create_text(xMax/1.5, 50+1*spacing, text="cos(θ) = A/H", font=getFont(), anchor="w")
+    canvas.create_text(xMax/1.5, 50+2*spacing, text="tan(θ) = O/A", font=getFont(), anchor="w")
+    canvas.create_text(xMax/1.5, 50+3*spacing, text="H² = O² + A²", font=getFont(), anchor="w")
+
+    helpButton = tk.Button(
+            text = "help",
+            command= partial(highlightFormula, canvas, unknowns),
+            width=15,
+            height=2, 
+            bg="blue",
+            fg="white",
+            font=getFont()
+    )
+    helpButton.place({'x':xMax/1.5, 'y':yMax/3})
+        
+
     root.attributes("-fullscreen", True)
     # Esc exits
     root.bind("<Escape>", lambda e: root.destroy())
 
     canvas.pack(fill="both", expand=True)
+    # bind left mouse button
     canvas.bind("<Button-1>", lambda event: on_click(event, canvas, root))
-    return canvas, root
 
 def on_click(event, canvas, root):
     if not canvas.find_overlapping(
