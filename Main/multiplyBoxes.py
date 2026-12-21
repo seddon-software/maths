@@ -94,4 +94,4 @@ def main(side, top):
     root.mainloop()
 
 if __name__ == "__main__":
-    main(side = 4211, top = 297)
+    main(side = 4219, top = 2978)
