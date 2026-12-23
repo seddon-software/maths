@@ -25,7 +25,8 @@ def setGeometry(root):
 def displayAnswer(canvas, knowns, item):
     item.visible = True
     canvas.delete(item.id)
-    canvas.create_text(*item.getTextPosition(), text=f"{item.getText()}", font=getFont(), anchor=item.anchor),
+    id = canvas.create_text(*item.getTextPosition(), text=f"{item.getText()}", font=getFont(), anchor=item.anchor)
+    canvas.itemconfig(id, fill='red')
 
 def drawTriangle(canvas, adjacentEntity, oppositeEntity, hypotenuseEntity, angleEntity):
     points = (
@@ -48,7 +49,7 @@ def drawTriangle(canvas, adjacentEntity, oppositeEntity, hypotenuseEntity, angle
     canvas.create_line(T(ADJACENT*0.05), T(OPPOSITE*0.95), T(ADJACENT*0.05), T(OPPOSITE), fill="black", width=2)
     canvas.pack()
 
-def highlightFormula(canvas, unknowns):
+def highlightFormula(canvas, unknowns, button):
     spacing = 40
     u = f"{unknowns[0].shortName}{unknowns[1].shortName}"
     if sorted(u) == sorted("Oθ"): 
@@ -72,6 +73,11 @@ def highlightFormula(canvas, unknowns):
     else: pass
     canvas.itemconfig(id0, fill='red')
     canvas.itemconfig(id1, fill='red')
+    if button.clicks == 0:
+        canvas.itemconfigure(id1, state="hidden")    # hide
+        button.clicks += 1
+    else:
+        canvas.itemconfigure(id1, state="normal")    # show
 
 def getFont(size=24):
     return tkinter.font.Font(family="Arial", size=size, weight=tkinter.font.NORMAL)
@@ -101,10 +107,10 @@ class Entity:
 def main(root):
     global xMax, yMax, ADJACENT, OPPOSITE, HYPOTENUSE, ANGLE
 
-    OPPOSITE = random.uniform(10, 15)
-    ADJACENT = random.uniform(5, 15)
-    HYPOTENUSE = (OPPOSITE**2 + ADJACENT**2) ** 0.5
-    ANGLE = degrees(atan(OPPOSITE/ADJACENT))
+    OPPOSITE = round(random.uniform(10, 15), 2)
+    ADJACENT = round(random.uniform(5, 15), 2)
+    HYPOTENUSE = round((OPPOSITE**2 + ADJACENT**2) ** 0.5, 2)
+    ANGLE = round(degrees(atan(OPPOSITE / ADJACENT)), 2)
 
     opposite = Entity('opposite', 'O', OPPOSITE, 'e')
     adjacent = Entity('adjacent', 'A', ADJACENT, 'n')
@@ -154,13 +160,15 @@ def main(root):
 
     helpButton = tk.Button(
             text = "help",
-            command= partial(highlightFormula, canvas, unknowns),
+            # command= partial(highlightFormula, canvas, unknowns),
             width=15,
             height=2, 
             bg="blue",
             fg="white",
             font=getFont()
     )
+    helpButton.config(command= partial(highlightFormula, canvas, unknowns, helpButton))
+    helpButton.clicks = 0
     helpButton.place({'x':xMax/1.5, 'y':yMax/3})
         
 

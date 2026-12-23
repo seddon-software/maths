@@ -7,7 +7,7 @@ import numpy as np
 from numpy import pi as π
 from functools import partial
 
-π = 3.14
+# π = 3.14
 scale = radius/150
 radius = radius/scale
 margin =   15
@@ -65,8 +65,8 @@ def main():
     canvas.create_arc(*smallArcBoundingRectangle, start=0, extent=arc, fill="cyan")
     canvas.pack()
 
-    canvas.create_text(baseRadiusText, text=f"r = {radius*scale:0.1f}", font=BIG_FONT, fill="red")
-    canvas.create_text(*arcText, text=f"{arc}", font=BIG_FONT)
+    canvas.create_text(baseRadiusText, text=f"r = {radius*scale:0.2f}", font=BIG_FONT, fill="red")
+    canvas.create_text(*arcText, text=f"{arc:0.1f}", font=BIG_FONT)
     pfn1 = partial(printArea, arc)
     button = tk.Button(canvas, text="Area", font=FONT, command=pfn1)
     button.place(x=xslot1, y=yslot)
