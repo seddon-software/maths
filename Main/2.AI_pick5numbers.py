@@ -1,4 +1,3 @@
-
 import tkinter as tk
 import random
 import math
@@ -17,15 +16,17 @@ NEW_GAME_DISTANCE = 60
 
 # Random challenge selection
 SEARCH = [
-    ("prime numbers", 2),
+    ("prime numbers", 1),
     ("odd numbers", 1),
     ("even numbers", 1),
     ("numbers multiples of 7", 1),
-    ("numbers divisible by 8", 1)
+    ("numbers divisible by 8", 1),
+    ("square numbers", 1)
 ]
 
 id = 0
 text = ""
+
 
 def is_prime(n):
     if n < 2:
@@ -54,11 +55,14 @@ def is_target(n):
     elif SEARCH_FOR == SEARCH[4][0]:
         return n % 8 == 0
 
+    elif SEARCH_FOR == SEARCH[5][0]:
+        return math.isqrt(n) ** 2 == n
+
     return False
 
 
 def new_game(event=None):
-    global text,found, game_over, positions, SEARCH_FOR
+    global text, found, game_over, positions, SEARCH_FOR
 
     canvas.delete("all")
 
@@ -127,7 +131,7 @@ def new_game(event=None):
             lambda event, n=number, t=tag: click_number(n, t)
         )
 
-    text=f"{TARGET_COUNT} {SEARCH_FOR}"
+    text = f"{TARGET_COUNT} {SEARCH_FOR}"
     status.config(text=text)
     root.title(text)
 
@@ -171,7 +175,7 @@ def click_number(number, tag):
         )
 
         status.config(
-            text=f"BOOM! {number} is not a {SEARCH_FOR} number!"
+            text=f"BOOM! {number} doesn't belong in: {SEARCH_FOR}"
         )
 
 
